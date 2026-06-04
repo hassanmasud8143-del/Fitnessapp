@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ForgeFit — Forge Your Best Self</title>
+<style>
+/* =========================================================
+   RESET & BASE
+========================================================= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: 'Georgia', serif;
+  background: #080c10;
+  color: #e8edf2;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   CSS VARIABLES
+========================================================= */
+:root {
+  --lime: #c8ff00;
+  --lime-dim: #9fcc00;
+  --orange: #ff6b2b;
+  --dark: #080c10;
+  --dark2: #0e1318;
+  --dark3: #141b22;
+  --card: #111820;
+  --glass: rgba(255,255,255,0.04);
+  --glass-border: rgba(255,255,255,0.08);
+  --text: #e8edf2;
+  --muted: #6b7a8d;
+  --radius: 16px;
+  --transition: 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--dark); }
+::-webkit-scrollbar-thumb { background: var(--lime); border-radius: 3px; }
+
+/* =========================================================
+   TYPOGRAPHY
+========================================================= */
+h1,h2,h3,h4 {
+  font-family: 'Trebuchet MS', 'Arial Black', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.display { font-size: clamp(3rem, 8vw, 7rem); }
+.section-title {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  margin-bottom: 1rem;
+}
+.section-sub {
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 560px;
+  margin: 0 auto 3.5rem;
+}
+.accent { color: var(--lime); }
+.accent-o { color: var(--orange); }
+
+/* =========================================================
+   LAYOUT HELPERS
+========================================================= */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+section { padding: 100px 0; }
+.center { text-align: center; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; }
+.grid-6 { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+
+/* =========================================================
+   GLASS CARD
+========================================================= */
+.glass-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(12px);
+  transition: var(--transition);
+}
+.glass-card:hover {
+  border-color: var(--lime);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(200,255,0,0.08);
+}
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 32px;
+  border-radius: 50px;
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+  transition: var(--transition);
+}
+.btn-primary {
+  background: var(--lime);
+  color: #080c10;
+}
+.btn-primary:hover {
+  background: #fff;
+  transform: scale(1.04);
+  box-shadow: 0 0 40px rgba(200,255,0,0.4);
+}
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 2px solid var(--glass-border);
+}
+.btn-outline:hover {
+  border-color: var(--lime);
+  color: var(--lime);
+  transform: scale(1.04);
+}
+
+/* =========================================================
+   NAVBAR
+========================================================= */
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 20px 0;
+  transition: var(--transition);
+}
+#navbar.scrolled {
+  background: rgba(8,12,16,0.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  padding: 14px 0;
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: -0.03em;
+}
+.logo span { color: var(--lime); }
+.nav-links {
+  display: flex; align-items: center; gap: 36px;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: var(--transition);
+}
+.nav-links a:hover, .nav-links a.active { color: var(--lime); }
+.nav-cta { margin-left: 12px; }
+
+/* Hamburger */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: var(--text);
+  border-radius: 2px;
+  transition: var(--transition);
+}
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* Mobile menu */
+.mobile-menu {
+  display: none;
+  position: fixed; top: 70px; left: 0; right: 0; z-index: 999;
+  background: rgba(8,12,16,0.98);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  padding: 24px;
+  flex-direction: column;
+  gap: 20px;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  color: var(--text); text-decoration: none;
+  font-size: 1.1rem; font-weight: 600;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+#hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 120px 0 80px;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 60% 40%, rgba(200,255,0,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 20% 80%, rgba(255,107,43,0.06) 0%, transparent 50%);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+.hero-content { position: relative; z-index: 2; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(200,255,0,0.1);
+  border: 1px solid rgba(200,255,0,0.25);
+  border-radius: 50px;
+  padding: 6px 16px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lime);
+  margin-bottom: 24px;
+}
+.hero-badge::before { content: '●'; font-size: 0.5rem; }
+.hero-title { margin-bottom: 20px; }
+.hero-title em { font-style: normal; color: var(--lime); }
+.hero-desc {
+  font-size: 1.1rem;
+  color: var(--muted);
+  max-width: 480px;
+  margin-bottom: 36px;
+}
+.hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+.hero-stats {
+  display: flex; gap: 36px;
+  margin-top: 52px;
+  padding-top: 36px;
+  border-top: 1px solid var(--glass-border);
+}
+.hero-stat-num {
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--lime);
+}
+.hero-stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* Animated visual side */
+.hero-visual {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.hero-ring {
+  width: 420px; height: 420px;
+  border-radius: 50%;
+  border: 1px solid rgba(200,255,0,0.15);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  animation: spin-slow 20s linear infinite;
+}
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.hero-ring::before {
+  content: '';
+  position: absolute;
+  width: 340px; height: 340px;
+  border-radius: 50%;
+  border: 1px solid rgba(200,255,0,0.08);
+}
+.hero-ring-inner {
+  width: 260px; height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(135deg, rgba(200,255,0,0.15), transparent 60%);
+  border: 1px solid rgba(200,255,0,0.2);
+  display: flex; align-items: center; justify-content: center;
+  animation: spin-slow 20s linear infinite reverse;
+}
+.hero-icon-center {
+  font-size: 5rem;
+  filter: drop-shadow(0 0 24px rgba(200,255,0,0.5));
+  animation: pulse-icon 3s ease-in-out infinite;
+}
+@keyframes pulse-icon { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+.hero-orbit {
+  position: absolute;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+}
+.hero-orbit:nth-child(1) { top: 0; left: 50%; transform: translateX(-50%); }
+.hero-orbit:nth-child(2) { bottom: 0; left: 50%; transform: translateX(-50%); }
+.hero-orbit:nth-child(3) { left: 0; top: 50%; transform: translateY(-50%); }
+.hero-orbit:nth-child(4) { right: 0; top: 50%; transform: translateY(-50%); }
+
+/* Floating particles */
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: float-p var(--dur, 6s) ease-in-out infinite;
+}
+@keyframes float-p { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+
+/* =========================================================
+   FEATURES
+========================================================= */
+#features { background: var(--dark2); }
+.feature-card {
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+}
+.feature-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0%; height: 2px;
+  background: var(--lime);
+  transition: var(--transition);
+}
+.feature-card:hover::after { width: 100%; }
+.feature-icon {
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  background: rgba(200,255,0,0.1);
+  border: 1px solid rgba(200,255,0,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  margin-bottom: 20px;
+}
+.feature-title { font-size: 1.1rem; margin-bottom: 10px; }
+.feature-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.65; }
+
+/* =========================================================
+   BMI CALCULATOR
+========================================================= */
+#bmi { background: var(--dark); }
+.bmi-wrap {
+  max-width: 560px; margin: 0 auto;
+  background: var(--card);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 48px;
+}
+.bmi-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+.form-group label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  color: var(--text);
+  font-size: 1rem;
+  font-family: inherit;
+  transition: var(--transition);
+  outline: none;
+}
+.form-group input:focus, .form-group textarea:focus {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgba(200,255,0,0.1);
+}
+.bmi-result {
+  margin-top: 28px;
+  padding: 24px;
+  border-radius: 14px;
+  background: rgba(200,255,0,0.06);
+  border: 1px solid rgba(200,255,0,0.2);
+  display: none;
+  text-align: center;
+}
+.bmi-result.show { display: block; }
+.bmi-num {
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 3.5rem;
+  font-weight: 900;
+  color: var(--lime);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.bmi-cat { font-size: 1.1rem; font-weight: 700; }
+.bmi-bar-wrap {
+  margin-top: 16px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--glass-border);
+  overflow: hidden;
+}
+.bmi-bar {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--lime);
+  width: 0;
+  transition: width 0.8s ease;
+}
+
+/* =========================================================
+   WORKOUT PLANS
+========================================================= */
+#plans { background: var(--dark2); }
+.plan-card {
+  padding: 36px 32px;
+  position: relative;
+  overflow: hidden;
+}
+.plan-card.featured {
+  border-color: var(--lime);
+  background: rgba(200,255,0,0.04);
+}
+.plan-badge {
+  position: absolute; top: 20px; right: 20px;
+  background: var(--lime);
+  color: #080c10;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 50px;
+}
+.plan-level {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lime);
+  margin-bottom: 12px;
+}
+.plan-title { font-size: 1.7rem; margin-bottom: 8px; }
+.plan-meta { display: flex; gap: 20px; margin-bottom: 24px; }
+.plan-meta-item { font-size: 0.82rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.plan-list { list-style: none; margin-bottom: 32px; }
+.plan-list li {
+  padding: 8px 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+  border-bottom: 1px solid var(--glass-border);
+  display: flex; align-items: center; gap: 10px;
+}
+.plan-list li::before { content: '✓'; color: var(--lime); font-weight: 900; }
+
+/* =========================================================
+   STATISTICS
+========================================================= */
+#stats {
+  background: linear-gradient(135deg, #0a1018 0%, #0e1620 50%, #080c10 100%);
+  position: relative; overflow: hidden;
+}
+#stats::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(200,255,0,0.06), transparent);
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 32px;
+  position: relative;
+}
+.stat-card {
+  padding: 40px 28px;
+  text-align: center;
+}
+.stat-icon { font-size: 2.4rem; margin-bottom: 16px; }
+.stat-num {
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 3rem;
+  font-weight: 900;
+  color: var(--lime);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.stat-label { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* =========================================================
+   TESTIMONIALS
+========================================================= */
+#testimonials { background: var(--dark); }
+.testimonial-card { padding: 36px 32px; }
+.t-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.t-avatar {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  font-family: 'Trebuchet MS', sans-serif;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--lime), var(--lime-dim));
+  color: #080c10;
+  flex-shrink: 0;
+}
+.t-name { font-weight: 700; margin-bottom: 2px; }
+.t-role { font-size: 0.8rem; color: var(--muted); }
+.t-stars { color: #ffd700; font-size: 1rem; letter-spacing: 2px; margin-bottom: 14px; }
+.t-text { font-size: 0.95rem; color: var(--muted); line-height: 1.7; font-style: italic; }
+.t-quote { font-size: 3rem; color: var(--lime); line-height: 0.5; margin-bottom: 8px; opacity: 0.4; }
+
+/* =========================================================
+   PRICING
+========================================================= */
+#pricing { background: var(--dark2); }
+.price-card {
+  padding: 40px 32px;
+  position: relative;
+  overflow: hidden;
+}
+.price-card.pro {
+  border-color: var(--lime);
+  background: rgba(200,255,0,0.04);
+}
+.price-card.pro::before {
+  content: 'MOST POPULAR';
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  background: var(--lime);
+  color: #080c10;
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  padding: 5px 18px;
+  border-radius: 0 0 10px 10px;
+}
+.price-plan { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.price-amount {
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 3.2rem;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+.price-amount sup { font-size: 1.4rem; vertical-align: top; margin-top: 8px; display: inline-block; }
+.price-per { font-size: 0.85rem; color: var(--muted); margin-bottom: 28px; }
+.price-list { list-style: none; margin-bottom: 36px; }
+.price-list li {
+  padding: 9px 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+  border-bottom: 1px solid var(--glass-border);
+  display: flex; align-items: center; gap: 10px;
+}
+.price-list li.has { color: var(--text); }
+.price-list li.has::before { content: '✓'; color: var(--lime); font-weight: 900; }
+.price-list li:not(.has)::before { content: '✕'; color: var(--muted); }
+
+/* =========================================================
+   CONTACT
+========================================================= */
+#contact { background: var(--dark); }
+.contact-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 60px;
+  align-items: start;
+}
+.contact-info h3 { font-size: 2rem; margin-bottom: 16px; }
+.contact-info p { color: var(--muted); margin-bottom: 36px; }
+.contact-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  margin-bottom: 24px;
+}
+.contact-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: rgba(200,255,0,0.1);
+  border: 1px solid rgba(200,255,0,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+.contact-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 2px; font-weight: 700; }
+.contact-value { font-size: 0.95rem; }
+.contact-form-wrap {
+  background: var(--card);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 40px;
+}
+.contact-form .form-group { margin-bottom: 20px; }
+.contact-form textarea { resize: vertical; min-height: 120px; }
+.form-success {
+  display: none;
+  text-align: center;
+  padding: 32px;
+}
+.form-success.show { display: block; }
+.success-icon { font-size: 3rem; margin-bottom: 12px; }
+.success-title { font-size: 1.4rem; font-weight: 700; color: var(--lime); margin-bottom: 8px; }
+.success-text { color: var(--muted); }
+.field-error { font-size: 0.78rem; color: #ff4d4d; margin-top: 6px; display: none; }
+.field-error.show { display: block; }
+input.error, textarea.error { border-color: #ff4d4d; }
+
+/* =========================================================
+   FOOTER
+========================================================= */
+footer {
+  background: #04070a;
+  border-top: 1px solid var(--glass-border);
+  padding: 60px 0 28px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 48px;
+  margin-bottom: 52px;
+}
+.footer-brand p { color: var(--muted); font-size: 0.9rem; margin-top: 14px; max-width: 240px; line-height: 1.7; }
+.footer-col h4 { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); margin-bottom: 18px; }
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 10px; }
+.footer-col ul a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: var(--transition); }
+.footer-col ul a:hover { color: var(--lime); }
+.social-links { display: flex; gap: 10px; margin-top: 20px; }
+.social-btn {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: var(--transition);
+  text-decoration: none;
+  color: var(--muted);
+}
+.social-btn:hover { border-color: var(--lime); color: var(--lime); background: rgba(200,255,0,0.08); }
+.footer-bottom {
+  border-top: 1px solid var(--glass-border);
+  padding-top: 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+}
+.footer-bottom p { font-size: 0.82rem; color: var(--muted); }
+
+/* =========================================================
+   BACK TO TOP
+========================================================= */
+#back-top {
+  position: fixed;
+  bottom: 28px; right: 28px;
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  background: var(--lime);
+  color: #080c10;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: none;
+  align-items: center; justify-content: center;
+  z-index: 900;
+  transition: var(--transition);
+  box-shadow: 0 8px 24px rgba(200,255,0,0.3);
+}
+#back-top.show { display: flex; }
+#back-top:hover { transform: translateY(-3px); background: #fff; }
+
+/* =========================================================
+   REVEAL ANIMATIONS
+========================================================= */
+.reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+@media (max-width: 1024px) {
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-visual { display: none; }
+}
+
+@media (max-width: 768px) {
+  section { padding: 70px 0; }
+  .nav-links, .nav-cta { display: none; }
+  .hamburger { display: flex; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .grid-6 { grid-template-columns: 1fr 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .bmi-inputs { grid-template-columns: 1fr; }
+  .contact-wrap { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
+  .hero-stats { gap: 20px; flex-wrap: wrap; }
+  .hero-btns { flex-direction: column; }
+  .btn { text-align: center; justify-content: center; }
+  .bmi-wrap { padding: 28px 20px; }
+}
+
+@media (max-width: 480px) {
+  .grid-6 { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .footer-bottom { flex-direction: column; text-align: center; }
+  .price-card.pro { margin-top: 12px; }
+  .contact-form-wrap { padding: 24px 16px; }
+}
+
+/* Stagger delays */
+.reveal:nth-child(2) { transition-delay: 0.1s; }
+.reveal:nth-child(3) { transition-delay: 0.2s; }
+.reveal:nth-child(4) { transition-delay: 0.3s; }
+.reveal:nth-child(5) { transition-delay: 0.4s; }
+.reveal:nth-child(6) { transition-delay: 0.5s; }
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     NAVBAR
+========================================================= -->
+<nav id="navbar">
+  <div class="container nav-inner">
+    <a href="#hero" class="logo">Forge<span>Fit</span></a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#bmi">BMI</a></li>
+      <li><a href="#plans">Plans</a></li>
+      <li><a href="#stats">Results</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#plans" class="btn btn-primary nav-cta">Get Started</a>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#features">Features</a>
+  <a href="#bmi">BMI Calculator</a>
+  <a href="#plans">Workout Plans</a>
+  <a href="#stats">Results</a>
+  <a href="#testimonials">Testimonials</a>
+  <a href="#pricing">Pricing</a>
+  <a href="#contact">Contact</a>
+</div>
+
+<!-- =========================================================
+     HERO
+========================================================= -->
+<section id="hero">
+  <div class="hero-bg"></div>
+
+  <!-- floating particles -->
+  <div style="position:absolute;inset:0;pointer-events:none;overflow:hidden">
+    <div class="particle" style="width:6px;height:6px;background:rgba(200,255,0,0.5);top:18%;left:8%;--dur:5s"></div>
+    <div class="particle" style="width:4px;height:4px;background:rgba(255,107,43,0.5);top:72%;left:15%;--dur:7s;animation-delay:1s"></div>
+    <div class="particle" style="width:8px;height:8px;background:rgba(200,255,0,0.3);top:40%;left:92%;--dur:6s;animation-delay:2s"></div>
+    <div class="particle" style="width:5px;height:5px;background:rgba(200,255,0,0.4);top:85%;left:80%;--dur:8s;animation-delay:0.5s"></div>
+    <div class="particle" style="width:3px;height:3px;background:rgba(255,255,255,0.3);top:30%;left:50%;--dur:9s;animation-delay:3s"></div>
+  </div>
+
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <div class="hero-badge">🔥 Transform in 12 Weeks</div>
+        <h1 class="display hero-title">
+          Forge Your<br><em>Best Self.</em><br>Every Rep.
+        </h1>
+        <p class="hero-desc">
+          Science-backed training programs, precision nutrition, and real-time progress analytics — all in one powerful platform. No excuses. Just results.
+        </p>
+        <div class="hero-btns">
+          <a href="#plans" class="btn btn-primary">⚡ Start Training</a>
+          <a href="#features" class="btn btn-outline">Learn More ↓</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stat-num">50K+</div>
+            <div class="hero-stat-label">Active Athletes</div>
+          </div>
+          <div>
+            <div class="hero-stat-num">2M+</div>
+            <div class="hero-stat-label">Workouts Done</div>
+          </div>
+          <div>
+            <div class="hero-stat-num">98%</div>
+            <div class="hero-stat-label">Success Rate</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-ring">
+          <div class="hero-orbit">🏋️</div>
+          <div class="hero-orbit">🥗</div>
+          <div class="hero-orbit">📊</div>
+          <div class="hero-orbit">🏃</div>
+          <div class="hero-ring-inner">
+            <div class="hero-icon-center">⚡</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     FEATURES
+========================================================= -->
+<section id="features">
+  <div class="container">
+    <div class="center">
+      <h2 class="section-title reveal">Everything You Need to <span class="accent">Succeed</span></h2>
+      <p class="section-sub reveal">A complete ecosystem built around your fitness goals — from your first rep to elite performance.</p>
+    </div>
+    <div class="grid-6">
+      <div class="glass-card feature-card reveal">
+        <div class="feature-icon">🏋️</div>
+        <h3 class="feature-title">Workout Plans</h3>
+        <p class="feature-desc">Expertly crafted programs for every level — beginner to elite. Adaptive routines that evolve with your progress.</p>
+      </div>
+      <div class="glass-card feature-card reveal">
+        <div class="feature-icon">🥗</div>
+        <h3 class="feature-title">Nutrition Tracking</h3>
+        <p class="feature-desc">Log meals, scan barcodes, and get macro breakdowns. Synced with your workout intensity for optimal fueling.</p>
+      </div>
+      <div class="glass-card feature-card reveal">
+        <div class="feature-icon">📈</div>
+        <h3 class="feature-title">Progress Analytics</h3>
+        <p class="feature-desc">Visual dashboards track every metric — strength, endurance, body composition, and weekly performance trends.</p>
+      </div>
+      <div class="glass-card feature-card reveal">
+        <div class="feature-icon">👤</div>
+        <h3 class="feature-title">Personal Coaching</h3>
+        <p class="feature-desc">Connect with certified coaches for custom programming, form checks, and weekly check-ins tailored to you.</p>
+      </div>
+      <div class="glass-card feature-card reveal">
+        <div class="feature-icon">🎯</div>
+        <h3 class="feature-title">Goal Setting</h3>
+        <p class="feature-desc">Set SMART goals with built-in milestones. AI-powered suggestions keep you on the fastest path to results.</p>
+      </div>
+      <div class="glass-card feature-card reveal">
+        <div class="feature-icon">👥</div>
+        <h3 class="feature-title">Community Support</h3>
+        <p class="feature-desc">Join a global tribe of athletes. Challenges, leaderboards, and accountability partners who push you harder.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     BMI CALCULATOR
+========================================================= -->
+<section id="bmi">
+  <div class="container">
+    <div class="center">
+      <h2 class="section-title reveal">BMI <span class="accent">Calculator</span></h2>
+      <p class="section-sub reveal">Know your numbers. Understanding your Body Mass Index is the first step toward a smarter fitness journey.</p>
+    </div>
+    <div class="bmi-wrap reveal">
+      <div class="bmi-inputs">
+        <div class="form-group">
+          <label for="height">Height (cm)</label>
+          <input type="number" id="height" placeholder="e.g. 175" min="100" max="250" />
+        </div>
+        <div class="form-group">
+          <label for="weight">Weight (kg)</label>
+          <input type="number" id="weight" placeholder="e.g. 70" min="30" max="300" />
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="calcBMI()">⚡ Calculate BMI</button>
+      <div class="bmi-result" id="bmi-result">
+        <div class="bmi-num" id="bmi-num">--</div>
+        <div class="bmi-cat" id="bmi-cat"></div>
+        <div class="bmi-bar-wrap"><div class="bmi-bar" id="bmi-bar"></div></div>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:12px" id="bmi-tip"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     WORKOUT PLANS
+========================================================= -->
+<section id="plans">
+  <div class="container">
+    <div class="center">
+      <h2 class="section-title reveal">Workout <span class="accent">Plans</span></h2>
+      <p class="section-sub reveal">Whether you're just starting or pushing for peak performance, we have the perfect program for you.</p>
+    </div>
+    <div class="grid-3">
+      <!-- Beginner -->
+      <div class="glass-card plan-card reveal">
+        <div class="plan-level">Beginner</div>
+        <h3 class="plan-title">Foundation</h3>
+        <div class="plan-meta">
+          <span class="plan-meta-item">⏱ 45 min/session</span>
+          <span class="plan-meta-item">⭐ Easy</span>
+        </div>
+        <ul class="plan-list">
+          <li>Monday — Full Body Strength</li>
+          <li>Wednesday — Cardio Basics</li>
+          <li>Friday — Core & Flexibility</li>
+          <li>Weekend — Active Rest</li>
+          <li>3 Days / Week</li>
+          <li>Video Guides Included</li>
+        </ul>
+        <a href="#pricing" class="btn btn-outline" style="width:100%;justify-content:center">Choose Plan</a>
+      </div>
+
+      <!-- Intermediate -->
+      <div class="glass-card plan-card featured reveal">
+        <div class="plan-badge">Popular</div>
+        <div class="plan-level">Intermediate</div>
+        <h3 class="plan-title">Builder</h3>
+        <div class="plan-meta">
+          <span class="plan-meta-item">⏱ 60 min/session</span>
+          <span class="plan-meta-item">⭐⭐ Moderate</span>
+        </div>
+        <ul class="plan-list">
+          <li>Mon — Push (Chest/Shoulders)</li>
+          <li>Tue — Pull (Back/Biceps)</li>
+          <li>Thu — Legs & Glutes</li>
+          <li>Fri — HIIT Conditioning</li>
+          <li>Sat — Mobility & Core</li>
+          <li>5 Days / Week</li>
+        </ul>
+        <a href="#pricing" class="btn btn-primary" style="width:100%;justify-content:center">Choose Plan</a>
+      </div>
+
+      <!-- Advanced -->
+      <div class="glass-card plan-card reveal">
+        <div class="plan-level">Advanced</div>
+        <h3 class="plan-title">Elite Forge</h3>
+        <div class="plan-meta">
+          <span class="plan-meta-item">⏱ 90 min/session</span>
+          <span class="plan-meta-item">⭐⭐⭐ Hard</span>
+        </div>
+        <ul class="plan-list">
+          <li>Mon/Thu — Strength Power</li>
+          <li>Tue/Fri — Hypertrophy Focus</li>
+          <li>Wed — Olympic Lifting</li>
+          <li>Sat — Sports Conditioning</li>
+          <li>6 Days / Week</li>
+          <li>Coach Review Weekly</li>
+        </ul>
+        <a href="#pricing" class="btn btn-outline" style="width:100%;justify-content:center">Choose Plan</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     STATISTICS
+========================================================= -->
+<section id="stats">
+  <div class="container">
+    <div class="center" style="margin-bottom:60px">
+      <h2 class="section-title reveal">Results That <span class="accent">Speak</span></h2>
+      <p class="section-sub reveal">The numbers don't lie. ForgeFit athletes achieve extraordinary transformations.</p>
+    </div>
+    <div class="stats-grid">
+      <div class="glass-card stat-card reveal">
+        <div class="stat-icon">👥</div>
+        <div class="stat-num" data-target="50000" data-suffix="K+">0</div>
+        <div class="stat-label">Active Users</div>
+      </div>
+      <div class="glass-card stat-card reveal">
+        <div class="stat-icon">🏋️</div>
+        <div class="stat-num" data-target="2000000" data-suffix="M+">0</div>
+        <div class="stat-label">Workouts Completed</div>
+      </div>
+      <div class="glass-card stat-card reveal">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-num" data-target="850" data-suffix="M+">0</div>
+        <div class="stat-label">Calories Burned</div>
+      </div>
+      <div class="glass-card stat-card reveal">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-num" data-target="12000" data-suffix="K+">0</div>
+        <div class="stat-label">Success Stories</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     TESTIMONIALS
+========================================================= -->
+<section id="testimonials">
+  <div class="container">
+    <div class="center">
+      <h2 class="section-title reveal">What Athletes <span class="accent">Say</span></h2>
+      <p class="section-sub reveal">Real people. Real transformations. Real results.</p>
+    </div>
+    <div class="grid-3">
+      <div class="glass-card testimonial-card reveal">
+        <div class="t-quote">"</div>
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">ForgeFit completely transformed my approach to training. Lost 22kg in 5 months and built more muscle than I thought possible at 38. The coaching is world-class.</p>
+        <div class="t-header" style="margin-top:24px;margin-bottom:0">
+          <div class="t-avatar">MR</div>
+          <div>
+            <div class="t-name">Marcus Reid</div>
+            <div class="t-role">Lost 22kg · 5 months</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card testimonial-card reveal">
+        <div class="t-quote">"</div>
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">The nutrition tracking combined with the workout plans is next level. I hit a PR in my marathon AND dropped two dress sizes. This platform pays for itself in week one.</p>
+        <div class="t-header" style="margin-top:24px;margin-bottom:0">
+          <div class="t-avatar" style="background:linear-gradient(135deg,#ff6b2b,#e54d00)">SL</div>
+          <div>
+            <div class="t-name">Sofia Liang</div>
+            <div class="t-role">Marathon runner · 3.5hr PR</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card testimonial-card reveal">
+        <div class="t-quote">"</div>
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">I tried every app out there. ForgeFit is the only one that actually adapts to you. The analytics showed me exactly where I was plateauing and fixed it in days. Unreal product.</p>
+        <div class="t-header" style="margin-top:24px;margin-bottom:0">
+          <div class="t-avatar" style="background:linear-gradient(135deg,#4fc3f7,#0288d1)">JK</div>
+          <div>
+            <div class="t-name">James Karter</div>
+            <div class="t-role">Powerlifter · 180kg squat</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     PRICING
+========================================================= -->
+<section id="pricing">
+  <div class="container">
+    <div class="center">
+      <h2 class="section-title reveal">Simple <span class="accent">Pricing</span></h2>
+      <p class="section-sub reveal">No hidden fees. Cancel anytime. Start free for 7 days — no credit card required.</p>
+    </div>
+    <div class="grid-3">
+      <!-- Basic -->
+      <div class="glass-card price-card reveal">
+        <div class="price-plan">Basic</div>
+        <div class="price-amount"><sup>$</sup>9<span style="font-size:1.2rem;color:var(--muted)">.99</span></div>
+        <div class="price-per">per month</div>
+        <ul class="price-list">
+          <li class="has">3 Workout Plans</li>
+          <li class="has">Basic Nutrition Log</li>
+          <li class="has">Weekly Progress Report</li>
+          <li class="has">Community Access</li>
+          <li>Personal Coaching</li>
+          <li>Advanced Analytics</li>
+          <li>Custom Programs</li>
+        </ul>
+        <a href="#contact" class="btn btn-outline" style="width:100%;justify-content:center">Get Basic</a>
+      </div>
+
+      <!-- Pro (featured) -->
+      <div class="glass-card price-card pro reveal">
+        <div class="price-plan">Pro</div>
+        <div class="price-amount"><sup>$</sup>29<span style="font-size:1.2rem;color:var(--muted)">.99</span></div>
+        <div class="price-per">per month</div>
+        <ul class="price-list">
+          <li class="has">Unlimited Workout Plans</li>
+          <li class="has">Full Nutrition Tracking</li>
+          <li class="has">Daily Analytics</li>
+          <li class="has">Community + Challenges</li>
+          <li class="has">1 Coaching Session / mo</li>
+          <li class="has">Advanced Analytics</li>
+          <li>Custom Programs</li>
+        </ul>
+        <a href="#contact" class="btn btn-primary" style="width:100%;justify-content:center">Get Pro ⚡</a>
+      </div>
+
+      <!-- Elite -->
+      <div class="glass-card price-card reveal">
+        <div class="price-plan">Elite</div>
+        <div class="price-amount"><sup>$</sup>79<span style="font-size:1.2rem;color:var(--muted)">.99</span></div>
+        <div class="price-per">per month</div>
+        <ul class="price-list">
+          <li class="has">Everything in Pro</li>
+          <li class="has">Unlimited Coaching</li>
+          <li class="has">Custom Programs</li>
+          <li class="has">Priority Support 24/7</li>
+          <li class="has">Meal Plan Creation</li>
+          <li class="has">Advanced Analytics</li>
+          <li class="has">VIP Community Access</li>
+        </ul>
+        <a href="#contact" class="btn btn-outline" style="width:100%;justify-content:center">Get Elite</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     CONTACT
+========================================================= -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-wrap">
+      <div class="contact-info reveal">
+        <h2 class="section-title">Ready to <span class="accent">Start?</span></h2>
+        <p>Have questions or need help picking the right plan? Our team of experts is ready to guide you.</p>
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <div class="contact-label">Location</div>
+            <div class="contact-value">San Francisco, CA 94102</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📧</div>
+          <div>
+            <div class="contact-label">Email</div>
+            <div class="contact-value">hello@forgefit.com</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div>
+            <div class="contact-label">Phone</div>
+            <div class="contact-value">+1 (415) 555-0198</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">⏰</div>
+          <div>
+            <div class="contact-label">Support Hours</div>
+            <div class="contact-value">Mon–Fri, 8am–8pm PST</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form-wrap reveal">
+        <div id="contact-form-inner">
+          <h3 style="font-size:1.5rem;margin-bottom:24px">Send a Message</h3>
+          <form class="contact-form" id="contact-form" novalidate>
+            <div class="form-group">
+              <label for="cf-name">Full Name</label>
+              <input type="text" id="cf-name" placeholder="Your full name" />
+              <div class="field-error" id="err-name">Please enter your name.</div>
+            </div>
+            <div class="form-group">
+              <label for="cf-email">Email Address</label>
+              <input type="email" id="cf-email" placeholder="you@example.com" />
+              <div class="field-error" id="err-email">Please enter a valid email.</div>
+            </div>
+            <div class="form-group">
+              <label for="cf-msg">Message</label>
+              <textarea id="cf-msg" placeholder="How can we help you?"></textarea>
+              <div class="field-error" id="err-msg">Please write a message.</div>
+            </div>
+            <button type="button" class="btn btn-primary" style="width:100%;justify-content:center" onclick="submitForm()">Send Message ✈</button>
+          </form>
+        </div>
+        <div class="form-success" id="form-success">
+          <div class="success-icon">✅</div>
+          <div class="success-title">Message Sent!</div>
+          <p class="success-text">Thanks for reaching out. Our team will get back to you within 24 hours. Check your inbox!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     FOOTER
+========================================================= -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#hero" class="logo" style="font-size:1.6rem">Forge<span>Fit</span></a>
+        <p>The ultimate fitness platform engineered for athletes who demand more. Forge your best self — every single rep.</p>
+        <div class="social-links">
+          <a class="social-btn" href="#" aria-label="Twitter">𝕏</a>
+          <a class="social-btn" href="#" aria-label="Instagram">◉</a>
+          <a class="social-btn" href="#" aria-label="YouTube">▶</a>
+          <a class="social-btn" href="#" aria-label="Facebook">f</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#plans">Workout Plans</a></li>
+          <li><a href="#bmi">BMI Calculator</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#stats">Results</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+          <li><a href="#">GDPR</a></li>
+          <li><a href="#">Accessibility</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 ForgeFit Inc. All rights reserved. Built for champions.</p>
+      <p style="color:var(--lime);font-size:0.8rem;font-weight:700">🔥 No Excuses. Just Results.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- BACK TO TOP -->
+<button id="back-top" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+<script>
+/* ── NAVBAR ── */
+const navbar = document.getElementById('navbar');
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+const navLinks = document.querySelectorAll('.nav-links a, .mobile-menu a');
+const backTop = document.getElementById('back-top');
+const sections = document.querySelectorAll('section[id]');
+
+window.addEventListener('scroll', () => {
+  // Scrolled style
+  if (window.scrollY > 60) {
+    navbar.classList.add('scrolled');
+    backTop.classList.add('show');
+  } else {
+    navbar.classList.remove('scrolled');
+    backTop.classList.remove('show');
+  }
+
+  // Active nav link
+  let current = '';
+  sections.forEach(sec => {
+    const top = sec.offsetTop - 100;
+    if (window.scrollY >= top) current = sec.getAttribute('id');
+  });
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+
+  // Reveal
+  revealOnScroll();
+  // Stats counter
+  triggerCounters();
+});
+
+/* ── HAMBURGER TOGGLE ── */
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+});
+mobileMenu.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  });
+});
+
+/* ── SMOOTH SCROLL ── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+
+/* ── SCROLL REVEAL ── */
+const revealEls = document.querySelectorAll('.reveal');
+function revealOnScroll() {
+  revealEls.forEach(el => {
+    const top = el.getBoundingClientRect().top;
+    if (top < window.innerHeight - 60) el.classList.add('visible');
+  });
+}
+revealOnScroll();
+
+/* ── ANIMATED COUNTERS ── */
+const statEls = document.querySelectorAll('.stat-num[data-target]');
+let countersTriggered = false;
+
+function formatNum(val, target, suffix) {
+  if (target >= 1000000) return Math.round(val / 1000000 * 10) / 10 + suffix;
+  if (target >= 1000) return Math.round(val / 1000) + suffix;
+  return Math.round(val) + suffix;
+}
+
+function triggerCounters() {
+  if (countersTriggered) return;
+  const section = document.getElementById('stats');
+  if (!section) return;
+  const top = section.getBoundingClientRect().top;
+  if (top < window.innerHeight - 80) {
+    countersTriggered = true;
+    statEls.forEach(el => {
+      const target = +el.dataset.target;
+      const suffix = el.dataset.suffix || '';
+      const duration = 2000;
+      const start = performance.now();
+      function tick(now) {
+        const pct = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - pct, 3);
+        el.textContent = formatNum(eased * target, target, suffix);
+        if (pct < 1) requestAnimationFrame(tick);
+        else el.textContent = formatNum(target, target, suffix);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+}
+
+/* ── BMI CALCULATOR ── */
+function calcBMI() {
+  const h = parseFloat(document.getElementById('height').value);
+  const w = parseFloat(document.getElementById('weight').value);
+  const result = document.getElementById('bmi-result');
+  const bmiNum = document.getElementById('bmi-num');
+  const bmiCat = document.getElementById('bmi-cat');
+  const bmiBar = document.getElementById('bmi-bar');
+  const bmiTip = document.getElementById('bmi-tip');
+
+  if (!h || !w || h < 100 || h > 250 || w < 30 || w > 300) {
+    alert('Please enter valid height (100–250 cm) and weight (30–300 kg).');
+    return;
+  }
+
+  const bmi = (w / ((h / 100) ** 2)).toFixed(1);
+  bmiNum.textContent = bmi;
+
+  let cat, col, tip, barPct;
+  if (bmi < 18.5) {
+    cat = 'Underweight'; col = '#4fc3f7';
+    tip = 'Consider increasing caloric intake and strength training to build healthy mass.';
+    barPct = (bmi / 18.5) * 25;
+  } else if (bmi < 25) {
+    cat = 'Normal Weight ✓'; col = '#c8ff00';
+    tip = 'Great job! Maintain your current lifestyle with regular exercise and balanced nutrition.';
+    barPct = 25 + ((bmi - 18.5) / 6.5) * 25;
+  } else if (bmi < 30) {
+    cat = 'Overweight'; col = '#ffa726';
+    tip = 'Focus on moderate caloric deficit and increase cardio to 150+ minutes per week.';
+    barPct = 50 + ((bmi - 25) / 5) * 25;
+  } else {
+    cat = 'Obese'; col = '#ef5350';
+    tip = 'We recommend consulting a healthcare professional and starting a supervised fitness program.';
+    barPct = Math.min(75 + ((bmi - 30) / 10) * 25, 100);
+  }
+
+  bmiCat.textContent = cat;
+  bmiCat.style.color = col;
+  bmiBar.style.background = col;
+  bmiTip.textContent = tip;
+
+  result.classList.add('show');
+  setTimeout(() => { bmiBar.style.width = barPct + '%'; }, 50);
+}
+
+/* ── CONTACT FORM ── */
+function submitForm() {
+  const name = document.getElementById('cf-name');
+  const email = document.getElementById('cf-email');
+  const msg = document.getElementById('cf-msg');
+  let valid = true;
+
+  // Reset
+  [name, email, msg].forEach(el => {
+    el.classList.remove('error');
+  });
+  document.querySelectorAll('.field-error').forEach(e => e.classList.remove('show'));
+
+  if (!name.value.trim() || name.value.trim().length < 2) {
+    name.classList.add('error');
+    document.getElementById('err-name').classList.add('show');
+    valid = false;
+  }
+
+  const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRx.test(email.value.trim())) {
+    email.classList.add('error');
+    document.getElementById('err-email').classList.add('show');
+    valid = false;
+  }
+
+  if (!msg.value.trim() || msg.value.trim().length < 10) {
+    msg.classList.add('error');
+    document.getElementById('err-msg').classList.add('show');
+    valid = false;
+  }
+
+  if (!valid) return;
+
+  document.getElementById('contact-form-inner').style.display = 'none';
+  document.getElementById('form-success').classList.add('show');
+}
+
+// Init
+window.dispatchEvent(new Event('scroll'));
+</script>
+</body>
+</html>
